@@ -1,163 +1,81 @@
 # Codex Profiles
 
-A small Windows launcher for separate local Codex profiles. The interface supports English and Vietnamese. English is the default on first launch.
+Codex Profiles is a Windows launcher for managing separate local Codex Desktop profiles. Use it to switch between accounts or projects, see which profiles are running, and compare the usage limits reported for each signed-in account. The interface supports English and Vietnamese.
 
-## Language and version
-Current version: **1.01** (C# + WPF, .NET 10). Version 1.00 started the stable version series. Use the language selector in the top-right corner to switch between **English** and **Tiếng Việt**. The selection is saved in language.txt under the local data folder and restored on the next launch. Profile names and sign-in data are unchanged. Native Windows file-picker controls and operating-system error details may follow the Windows display language.
-The English controls are **Add profile**, **Launch selected**, **Stop selected**, **Data folder**, and **Delete profiles…**. Vietnamese labels in the examples below refer to the same actions.
+## Quick start
 
-## Start
-Install Codex separately. Open the packaged Windows x64 App folder and run CodexProfiles.exe from Windows File Explorer. The packaged app includes .NET; no SDK is needed to use it.
+1. Install Codex Desktop and confirm that it opens from the Windows Start menu.
+2. Open `CodexProfiles.exe` from File Explorer. The Windows x64 package is a single executable with .NET and the Windows desktop libraries included. If you cloned the repository, [build the executable](#build-from-source).
+3. Choose **+ Add profile**, enter a unique name, and save it.
+4. Select the profile and choose **Launch selected**. Sign in inside its Codex window and confirm that the expected account is active.
 
-1. Enter a unique profile name and click **+ Add profile** (**+ Thêm profile**).
-2. Select a profile, or hold Ctrl to select several.
-3. Click **Launch selected** (**Mở Codex đã chọn**) and sign in through each Codex window.
-4. Check the account shown in each window before working.
+The launcher discovers Codex Desktop for the current Windows user. If it asks you to locate the app manually, select the desktop `ChatGPT.exe`.
 
-Profile isolation depends on Codex behavior and is not an officially guaranteed multi-account feature. Verify separate accounts on your installed version.
+## Manage profiles
 
-## Permanently delete a profile
-Close the Codex windows belonging to the profiles you want to delete. Select those profiles and click **Delete profiles…** (**Xóa profile…**). Read the confirmation and choose **Delete permanently** (**Xóa vĩnh viễn**).
+The **Profiles** tab shows each profile’s project and process status. Search by profile or project name, and pin frequently used profiles to the top. Select a profile to edit its name or link a project folder. The **Open project folder** action is available when exactly one selected profile has a linked folder.
 
-Deletion removes the selected profile directory, including locally stored sign-in data, conversations and configuration. It cannot be undone. Your account itself, other profiles, default Codex data and external project folders are not deleted. Remote sessions are not revoked and disk sectors are not securely wiped.
+Hold **Ctrl** while clicking to select multiple profiles. Use **Launch selected** to open them or **Stop selected** to stop their matched Codex processes. Stopping can interrupt active work and keeps local sign-in data. Process status refreshes about every four seconds.
 
-The app refuses deletion if it detects a selected profile in a running Codex command line, cannot inspect running Codex processes, encounters linked directories, or cannot delete a locked file. Close the relevant Codex windows and retry. A file-system failure may leave a partially deleted profile; its entry remains available for retry. Do not launch that profile before completing deletion.
+![Profiles tab with a searchable list and a selection pane](Mockups/Ket-hop-Cac-profile.png)
 
-Profiles removed by older versions may still have orphaned folders. The current version does not automatically remove orphaned folders because their ownership and use cannot be confirmed from the current list.
+## Check usage limits
 
-## Codex discovery
-The launcher queries the current user's OpenAI.Codex package using Windows PowerShell, then checks a previously saved executable path. Manual selection is offered only if discovery fails. Choose the desktop ChatGPT.exe, not the CLI backend. Do not change WindowsApps permissions.
+Open **Usage limits** to check account quotas. Use **Refresh all** or the refresh button on an individual card for an immediate check.
 
-## Local data and security
-Data is stored outside the repository:
-~~~text
-%LOCALAPPDATA%\CodexProfileManager\
-  profiles.json
-  app-path.txt
-  language.txt
-  profiles\<profile-id>\
-    codex-home\
-    app-data\
-~~~
-Profile IDs are generated GUIDs in N format (32 hexadecimal characters). Open it with **Data folder** (**Thư mục dữ liệu**). These folders can contain access tokens, cookies and private history. Never commit or upload them. The launcher requires no password, API key or GitHub token.
+- Cards show the masked email, reported plan, remaining quota, and reset time in the computer’s local time. Each card displays the quota windows supplied by Codex.
+- Search by profile or masked email. **Low quota** finds profiles with 20% or less remaining in any reported window. **Needs attention** surfaces profiles that need sign-in or have a usage error.
+- The **Recommended** badge identifies profiles with a recent successful check, more than 20% remaining in every reported window, and no reported reset time that has passed.
+- When a refresh fails and a previous reading remains available, the card labels it as previous data.
 
-Each launch sets CODEX_HOME, CODEX_ELECTRON_USER_DATA_PATH and --user-data-dir for that process. File-based credential storage is requested for new profiles. This is local separation, not a security boundary from other software running as the same Windows user.
+Usage checks use the Codex App Server bundled with Codex Desktop and the profile’s existing ChatGPT sign-in. Profiles signed into the same account can show the same limits.
 
-## Backup and move to another PC
-There is no built-in export, sync or automatic backup.
-Close the launcher and Codex before making a private encrypted backup of the data directory. Do not store it in GitHub.
-On a new PC, install Codex, extract the launcher, recreate profiles and sign in again. Copying tokens or machine-bound state is not a reliable migration method. Back up external projects separately.
+![Usage limits tab with account cards, remaining quota, and reset times](Mockups/Ket-hop-Han-muc-su-dung.png)
 
-## Run after cloning from GitHub
+## Local data and deletion
 
-Cloning downloads the source code. The generated App folder and EXE are intentionally excluded from Git, so they will not appear after cloning.
+Choose **Data folder** to open `%LOCALAPPDATA%\CodexProfileManager`. It contains the profile list, saved language and executable preferences, and each profile’s local Codex data. Keep this folder and its backups outside Git. It can contain credentials, cookies, and private conversation history.
 
-### Prepare the computer
-1. Install the [.NET 10 SDK for Windows](https://dotnet.microsoft.com/en-us/download/dotnet/10.0). Select **SDK**, not just Runtime, and choose the architecture matching your computer. The commands below build for Windows x64.
-2. Install the official Codex desktop application and confirm it opens from Start.
-3. If PowerShell was open during SDK installation, close it and open a new window.
-4. Check the SDK:
-~~~powershell
-dotnet --list-sdks
-~~~
-A 10.x SDK should be listed.
+Selecting **Delete profiles…** and confirming **Delete permanently** removes the chosen profiles’ local sign-in data, conversations, and settings. This action is irreversible. Linked project folders stay intact. The launcher blocks deletion when it detects that a selected profile is still running or when it cannot inspect running sessions.
 
-### Option A: Open PowerShell in the repository root
-The repository root contains README.md and the src folder. In File Explorer, open that folder, click the address bar, type powershell and press Enter.
+Keep a private backup before removing profiles or moving to another computer. To set up another PC, install Codex Desktop, recreate the profiles, and sign in again. Profile separation depends on the installed Codex Desktop version, so verify each account in its own window.
 
-Run:
+## Build from source
+
+The app uses C#, WPF, and .NET 10. Install the [.NET 10 SDK for Windows](https://dotnet.microsoft.com/en-us/download/dotnet/10.0), then run these commands in PowerShell from the repository root.
+
+Run the development build.
+
 ~~~powershell
 dotnet run --project .\src\CodexProfiles.csproj
 ~~~
 
-To create a reusable application folder:
+Publish a single self-contained Windows x64 executable.
+
 ~~~powershell
 dotnet publish .\src\CodexProfiles.csproj -c Release -r win-x64 --self-contained true -o .\App -p:PublishSingleFile=true
 ~~~
 
-Open App in File Explorer and double-click CodexProfiles.exe. This self-contained output includes the runtime. Keep all output files together.
+Open `App\CodexProfiles.exe` from File Explorer. The generated `App` directory is excluded from Git. Close the launcher before publishing over an existing executable.
 
-### Option B: You are already inside src
-If File Explorer shows App.xaml, MainWindow.xaml and CodexProfiles.csproj, you are inside src. Open PowerShell there using the address-bar method above.
+Run the test suite.
 
-Run:
-~~~powershell
-dotnet run --project .\CodexProfiles.csproj
-~~~
-
-Or build the reusable application:
-~~~powershell
-dotnet publish .\CodexProfiles.csproj -c Release -r win-x64 --self-contained true -o ..\App -p:PublishSingleFile=true
-~~~
-
-Go up one folder, open App, then double-click CodexProfiles.exe.
-
-### First launch and future updates
-- The first build requires internet access to restore dependencies.
-- Create a profile, select it, launch Codex and sign in inside that profile's window.
-- On another computer, create profiles and sign in again; cloning the code does not transfer account data.
-- After pulling source updates, close Codex Profiles and run the publish command again to update App. Closing the launcher does not stop your Codex profile sessions.
-- If dotnet is not recognized, reopen PowerShell and check that the SDK was installed.
-- If the project file cannot be found, use the command matching your current folder: repository root or src.
-- Close the launcher before publishing over its files. Do not close users' Codex sessions to update the launcher.
-- No ZIP is created by these commands. You can archive App yourself when needed.
-
-## Build
-Install the [.NET 10 SDK](https://dotnet.microsoft.com/en-us/download/dotnet/10.0) on Windows.
-Run PowerShell from the repository root:
-~~~powershell
-dotnet run --project .\src\CodexProfiles.csproj
-dotnet publish .\src\CodexProfiles.csproj -c Release -r win-x64 --self-contained true -o .\App -p:PublishSingleFile=true
-~~~
-Run App\CodexProfiles.exe. App is the single current packaged output folder; no ZIP is generated. Internet is needed for initial package restore.
-Development and release builds share local profile data; back up before testing.
-
-Storage safety tests:
 ~~~powershell
 dotnet run --project .\tests\StorageTests.csproj
 ~~~
 
-## Repository and releases
-- src/: WPF application and validated profile-directory deletion.
-- tests/: dependency-free storage safety checks using generated fake data.
-- DESIGN.md: visual and interaction conventions.
-- CHANGELOG.md: consolidated version history.
-- App/: generated application, excluded from Git.
-- .gitignore: excludes builds, archives and local files.
-
-Use GitHub Desktop to add this project directory, review changed files, commit and publish. Never select the LocalAppData data directory as a repository.
-Commit, push and publish releases only when explicitly requested. Keep App, bin, obj, archives and personal data out of Git.
-No license or signing certificate is included; select a license before allowing public reuse.
-Automatic updates are not implemented.
+Add `-- --process-integration` to test Windows process detection and stopping with a generated test process.
 
 ## Troubleshooting
-| Issue | Action |
+
+| Issue | What to try |
 | --- | --- |
-| File opens as a preview | Run the EXE from Windows File Explorer. |
-| Cannot find Codex | Confirm it opens from Start under the same Windows user. Check the installed desktop executable if prompted. |
-| Same account appears in two profiles | Stop account changes and verify profile isolation before signing out. |
-| Delete is blocked | Close selected Codex sessions. Do not force-delete live profiles. |
-| Profile list is unreadable | Back up the data folder and restore a valid profiles.json; the app disables edits to avoid overwriting it. |
-| Restore/build fails | Check access to api.nuget.org and your proxy. |
-| Windows warns about the EXE | Verify the release source. Do not disable Windows protection globally; builds are unsigned. |
+| The EXE opens as a preview | Open it from Windows File Explorer. |
+| The EXE fails before a window appears | Use the latest build or republish from the current source. Current single-file builds include the native WPF libraries. |
+| Codex Desktop was not found | Open Codex from the Start menu under the same Windows user, then retry. |
+| A usage card asks for sign-in | Open Codex from that profile, sign in, and refresh the card. |
+| Profile deletion is blocked | Close the selected profile’s Codex windows, wait for **Stopped**, and retry. |
 
-## Verification
-Release build and storage safety tests have been run. Full account isolation, live-session deletion checks, keyboard/accessibility behavior and operation on another PC require end-to-end verification.
-See CHANGELOG.md for version history.
+See the [changelog](CHANGELOG.md) for version history and the [design notes](DESIGN.md) for UI conventions.
 
-Independent project; not affiliated with or endorsed by OpenAI.
-
-## Stop profiles and check status
-Select profiles and click **Stop selected** (**Dừng đã chọn**). Confirm that running work may be interrupted. Stopping terminates only the matched profile processes and their identified descendants; it retains sign-in data. It does not delete the profile.
-Each card refreshes approximately every four seconds:
-- **Đang chạy**: matched profile processes were detected.
-- **Đã dừng**: no matching process was detected in the latest successful scan.
-- **Không kiểm tra được**: Windows process inspection failed; the app cannot confirm the profile stopped.
-Wait for **Đã dừng** before using the separate Delete button. Default Codex sessions are excluded by exact profile data-directory matching.
-A process scan is a snapshot; a profile opened externally can change state between refreshes.
-Integration test (creates and stops only a fake test process):
-~~~powershell
-dotnet run --project .\tests\StorageTests.csproj -- --process-integration
-~~~
-
-Current distribution: the current build is provided in App/. No release ZIP is generated automatically; archive the folder yourself if needed.
+Codex Profiles is an independent project. OpenAI is unaffiliated with this project.

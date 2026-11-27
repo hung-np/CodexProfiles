@@ -1,6 +1,15 @@
 # Changelog
 
 ## Unreleased
+- Bundle the native Windows desktop libraries in the standalone EXE so the WPF launcher starts without companion DLLs.
+- Reworked Profiles into a list and selection pane, refined the two-column usage cards, and aligned both tabs in a shared application header.
+- Embedded a Codex Profiles icon for File Explorer and Windows shortcuts.
+- Added profile recommendations, quick launch, profile search and editing, pinning, and project folder shortcuts.
+- Check usage automatically when the Usage limits tab opens and distinguish Codex compatibility issues from timeouts.
+- Restyled the Windows launcher with white, sky blue, green, and red surfaces and status colors.
+- Usage cards now show only the quota windows returned by Codex, with a full-width readout for weekly-only or hourly-only accounts.
+- Added a bilingual usage dashboard with per-profile Codex quota windows, masked account details, local reset times, earned reset counts, search and filters.
+- Read Windows PowerShell output as UTF-8 so process inspection preserves Unicode command lines.
 - Synchronized README and DESIGN with v1.01, current colors, bilingual controls, local data layout and App delivery.
 - Ordered version history from newest to oldest.
 - Removed duplicate Unknown-state badge triggers without changing appearance or behavior.
